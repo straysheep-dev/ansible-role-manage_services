@@ -8,14 +8,10 @@
 - name: Validate the unit names
   ansible.builtin.assert:
     that:
-      - not item.1.startswith('-')  # systemctl would read it as an option.
-      - "\"'\" not in item.1"  # The module wraps the name in '...'; a quote ends it and adds arguments.
-    # Only these two let a name act as something other than a unit, so they are checked directly
-    # rather than with a regex describing every valid name, which is harder to read and maintain.
+      - not item.startswith('-')  # systemctl would read a unit as an option with "-" prepended.
+      - "\"'\" not in item"       # The systemd_service module already wraps the unit name in single quotes.
     quiet: true
-  loop: "{{ services_state_table | subelements('units') }}"
-  loop_control:
-    label: "{{ item.1 }}"
+  loop: "{{ services_state_table | map(attribute='units') | flatten | unique }}"  # Validate all unique unit names across all lists.
 
 # A unit that isn't installed fails here, except when only masking it.
 - name: Set each listed unit to its target state

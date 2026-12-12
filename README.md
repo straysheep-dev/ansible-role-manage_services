@@ -7,10 +7,10 @@ Sets systemd units to the states listed in your inventory, to reduce service att
 
 | Operating System | Supported |
 | --- | --- |
-| Linux (systemd) | \u2705 |
-| Windows | \u274c |
-| macOS | \u274c |
-| BSD | \u274c |
+| Linux (systemd) | YES |
+| Windows | TODO |
+| macOS | TODO |
+| BSD | TODO |
 
 **Nothing is applied by default.** Pick a profile per group or host, or fill the state lists yourself. See the [examples](#example-inventory).
 

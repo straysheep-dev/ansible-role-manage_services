@@ -2,9 +2,9 @@
 # Assisted-by: Claude:claude-sonnet-5-5
 ---
 # vars file for manage_services
-# Computed values only: inventory cannot override role vars, so settable variables live in defaults/.
+# This file only consumes the lists under defaults/, all definitions should live there.
 
-# The profile's lists plus the per-host additions. A misspelled profile name fails on the lookup.
+# Profile lists plus the _extra additions if any. A misspelled profile name fails the play.
 services_blocked: >-
   {{
     (lookup('ansible.builtin.vars', 'services_' ~ services_profile ~ '_blocked') if services_profile else [])
@@ -17,8 +17,8 @@ services_allowed: >-
     | difference(services_blocked + services_masked)
   }}
 
-# One row per state, applied top to bottom. Adapted from linux-system-roles/systemd (MIT, see NOTICE),
-# except that `disabled` runs before `masked`: the module skips disabling a masked unit.
+# One row per state, applied top to bottom. Adapted from linux-system-roles/systemd (MIT, see NOTICE).
+# `disabled` runs before `masked` because the module skips disabling a masked unit.
 services_state_table:
   - units: "{{ services_unmasked + services_allowed }}"
     masked: false
