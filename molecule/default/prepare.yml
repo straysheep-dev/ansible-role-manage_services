@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+# Assisted-by: Claude:claude-sonnet-5-5
+---
+# molecule/default/prepare.yml
+
+# The base images ship none of the units converge.yml lists.
+- name: Prepare
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Install cups and cron
+      ansible.builtin.package:
+        name:
+          - cups
+          - "{{ 'cron' if ansible_facts['os_family'] == 'Debian' else 'cronie' }}"
+        state: present
+        update_cache: "{{ ansible_facts['os_family'] == 'Debian' }}"
+      become: true
+      become_method: ansible.builtin.sudo
+
+    # An allowed unit that starts out masked: the role has to unmask it before enabling it.
+    - name: Mask cron
+      ansible.builtin.systemd_service:
+        name: "{{ 'cron.service' if ansible_facts['os_family'] == 'Debian' else 'crond.service' }}"
+        state: stopped
+        masked: true
+      become: true
+      become_method: ansible.builtin.sudo

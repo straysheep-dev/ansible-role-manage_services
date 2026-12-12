@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+# Assisted-by: Claude:claude-sonnet-5-5
+---
+# molecule/default/verify.yml
+
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    # With no state given, the module only reports status.
+    - name: Query the cups units
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+      loop: [cups.service, cups.socket, cups.path]
+      register: cups_units
+
+    - name: Assert the cups units are masked and not active
+      ansible.builtin.assert:
+        that:
+          - cups_units.results | map(attribute='status.LoadState') | unique | list == ['masked']
+          - cups_units.results | map(attribute='status.ActiveState') | select('equalto', 'active') | list | length == 0

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+# Assisted-by: Claude:claude-sonnet-5-5
+---
+# tasks/systemd.yml
+# Adapted from linux-system-roles/systemd (tasks/main.yml, tasks/manage_units.yml)
+# @ 0ca71ebd1da2f46b35118aef550e856b64a094f3, Copyright 2023 Michal Sekletar, MIT. See NOTICE.
+
+- name: Validate the unit names
+  ansible.builtin.assert:
+    that:
+      - not item.1.startswith('-')  # systemctl would read it as an option.
+      - "\"'\" not in item.1"  # The module wraps the name in '...'; a quote ends it and adds arguments.
+    # Only these two let a name act as something other than a unit, so they are checked directly
+    # rather than with a regex describing every valid name, which is harder to read and maintain.
+    quiet: true
+  loop: "{{ services_state_table | subelements('units') }}"
+  loop_control:
+    label: "{{ item.1 }}"
+
+# A unit that isn't installed fails here, except when only masking it.
+- name: Set each listed unit to its target state
+  ansible.builtin.systemd_service:
+    name: "{{ item.1 }}"
+    state: "{{ item.0.state | default(omit) }}"
+    enabled: "{{ item.0.enabled | default(omit) }}"
+    masked: "{{ item.0.masked | default(omit) }}"
+  loop: "{{ services_state_table | subelements('units') }}"
+  loop_control:
+    label: "{{ item.1 }}"
+  become: true
+  become_method: ansible.builtin.sudo

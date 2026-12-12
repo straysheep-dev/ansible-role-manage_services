@@ -1,6 +1,7 @@
 ---
 # molecule/default/converge.yml
 # SPDX-License-Identifier: MIT
+# Assisted-by: Claude:claude-sonnet-5-5
 #
 # The converge.yml file is the Ansible playbook Molecule uses to run roles and collections
 # across the containers / VM's it builds. Anything you'd normally configure for roles in
@@ -9,6 +10,12 @@
 - name: Converge
   hosts: all
   gather_facts: true
+  # Stands in for a user's inventory: an own profile plus an addition.
+  vars:
+    services_profile: molecule
+    services_molecule_blocked: [cups.socket, cups.path]
+    services_molecule_allowed: ["{{ 'cron.service' if ansible_facts['os_family'] == 'Debian' else 'crond.service' }}"]
+    services_blocked_extra: [cups.service]
   pre_tasks:
     # This block was taken directly from: https://github.com/geerlingguy/ansible-role-docker/blob/master/molecule/default/converge.yml#L6
     - name: Wait for systemd to complete initialization  # noqa command-instead-of-module
@@ -48,4 +55,4 @@
 #        var: ansible_facts['system']
 
   roles:
-    - role: straysheep_dev.role_name
+    - role: straysheep_dev.manage_services

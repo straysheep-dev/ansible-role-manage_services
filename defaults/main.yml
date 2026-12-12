@@ -1,3 +1,101 @@
 # SPDX-License-Identifier: MIT
+# Assisted-by: Claude:claude-sonnet-5-5
 ---
-# defaults file for role_name
+# defaults file for manage_services
+# State list names follow linux-system-roles/systemd (MIT, see NOTICE).
+
+# Nothing is applied until you pick a profile or fill a state list.
+# Entries are full unit names with the suffix (cups.service). A unit that isn't installed fails the play (masking excepted).
+# Built from:
+# - https://static.open-scap.org/ssg-guides/ssg-rhel9-guide-stig_gui.html#!
+# - http://static.open-scap.org/ssg-guides/ssg-rhel9-guide-cis_workstation_l2.html
+# - https://static.open-scap.org/ssg-guides/ssg-ubuntu2204-guide-cis_level2_workstation.html#!
+
+services_profile: ""  # ubuntu_server, ubuntu_desktop, fedora_server, fedora_desktop, or the name of your own pair.
+services_blocked_extra: []  # Added to the profile's blocked list.
+services_allowed_extra: []  # Added to the profile's allowed list.
+
+# Profiles are hardening examples. blocked: stopped, disabled and masked. allowed: unmasked, enabled and started. blocked wins.
+# Commented entries depend on optional packages: add them with an `_extra` list where installed.
+
+services_ubuntu_server_blocked:  # Ubuntu Server.
+  - apport-autoreport.path  # Crash handler; local privilege escalation, dumps hold secrets.
+  - apport-forward.socket
+  - apport.service
+
+services_ubuntu_server_allowed:  # Ubuntu Server.
+  # chrony replaced timesyncd in 25.10. Hosts upgraded from an older release may still run timesyncd.
+  # Use this as en example, to define service differences between OS major versions of the same distro.
+  - "{{ 'chrony.service' if ansible_facts['distribution_version'] is version('25.10', '>=') else 'systemd-timesyncd.service' }}"
+  - ufw.service
+  - rsyslog.service
+  - cron.service
+  # - auditd.service
+
+services_ubuntu_desktop_blocked:  # Ubuntu Desktop.
+  - cups.socket
+  - cups.path
+  - cups.service
+  - cups-browsed.service
+  - avahi-daemon.socket  # mDNS: leaks host info, poisonable.
+  - avahi-daemon.service
+  - apport-autoreport.path  # Crash handler; local privilege escalation, dumps hold secrets.
+  - apport-forward.socket
+  - apport.service
+
+services_ubuntu_desktop_allowed:  # Ubuntu Desktop.
+  # chrony replaced timesyncd in 25.10. Hosts upgraded from an older release may still run timesyncd.
+  # Use this as en example, to define service differences between OS major versions of the same distro.
+  - "{{ 'chrony.service' if ansible_facts['distribution_version'] is version('25.10', '>=') else 'systemd-timesyncd.service' }}"
+  - ufw.service
+  - rsyslog.service
+  - cron.service
+  # - auditd.service
+
+services_fedora_server_blocked:  # Fedora Server.
+  - systemd-coredump.socket  # Crash dumps hold secrets.
+  - debug-shell.service  # Root shell for anyone at the console.
+  - ctrl-alt-del.target  # Key combo reboot.
+  # - kdump.service
+  # - rpcbind.socket
+  # - rpcbind.service
+  # - nfs-server.service
+  # - autofs.service
+
+services_fedora_server_allowed:  # Fedora Server.
+  - chronyd.service
+  - firewalld.service
+  - crond.service
+  - auditd.service
+  # - rsyslog.service
+  # - fapolicyd.service
+
+services_fedora_desktop_blocked:  # Fedora Workstation.
+  - cups.socket
+  - cups.path
+  - cups.service
+  - avahi-daemon.socket  # mDNS: leaks host info, poisonable.
+  - avahi-daemon.service
+  - systemd-coredump.socket  # Crash dumps hold secrets.
+  - debug-shell.service  # Root shell for anyone at the console.
+  - ctrl-alt-del.target  # Key combo reboot.
+  # - cups-browsed.service
+  # - kdump.service
+
+services_fedora_desktop_allowed:  # Fedora Workstation.
+  - chronyd.service
+  - firewalld.service
+  - crond.service
+  - auditd.service
+  # - rsyslog.service
+  # - fapolicyd.service
+
+# Direct control of each state, on top of the profile.
+services_unmasked: []  # Units to unmask.
+services_enabled: []  # Units to enable at boot.
+services_started: []  # Units to start.
+services_restarted: []  # Units to restart on every run.
+services_reloaded: []  # Units to reload on every run.
+services_stopped: []  # Units to stop.
+services_disabled: []  # Units to disable at boot.
+services_masked: []  # Units to mask. Masking does not stop a running unit; list it in services_stopped too.

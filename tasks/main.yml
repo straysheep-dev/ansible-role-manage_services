@@ -1,3 +1,9 @@
 # SPDX-License-Identifier: MIT
+# Assisted-by: Claude:claude-sonnet-5-5
 ---
-# tasks file for role_name
+# tasks file for manage_services
+
+# One task file per service manager. Hosts without a matching file are skipped.
+- name: Include systemd.yml tasks
+  ansible.builtin.include_tasks: systemd.yml
+  when: "ansible_facts['service_mgr'] == 'systemd'"
