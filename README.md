@@ -39,47 +39,48 @@ Notes:
 - Allowed units are unmasked.
 - Host variables win over group variables.
 - If defining state lists directly (without profiles), masking alone does not stop a running unit; remember to list it in `services_stopped`.
-- Always list the `.socket` or `.path` units, when they exist for a service.
+- Always list the `.socket` or `.path` units when they exist for a service.
 - If you use unit aliases (e.g. sshd for ssh on Ubuntu) Ansible will always report it as "changed". Use real unit names.
 - Removing a unit from a list does not undo it. To unmask, move it to `services_unmasked`.
 
 This role was built from the OpenSCAP guides on system hardening, for easier maintenance and reuse across fleets. The concise approach in `linux-system-roles/systemd` was adapted for unit management (requiring precise unit names per endpoint). The original idea was to maintain a single list of allowed and blocked services and apply that to every endpoint.
 
 - [ssg-rhel9-guide-stig_gui](https://static.open-scap.org/ssg-guides/ssg-rhel9-guide-stig_gui.html#!)
-- [ssg-rhel9-guide-cis_workstation_l2](http://static.open-scap.org/ssg-guides/ssg-rhel9-guide-cis_workstation_l2.html)
+- [ssg-rhel9-guide-cis_workstation_l2](https://static.open-scap.org/ssg-guides/ssg-rhel9-guide-cis_workstation_l2.html)
 - [ssg-ubuntu2204-guide-cis_level2_workstation](https://static.open-scap.org/ssg-guides/ssg-ubuntu2204-guide-cis_level2_workstation.html#!)
 - [linux-system-roles/systemd](https://github.com/linux-system-roles/systemd/tree/0ca71ebd1da2f46b35118aef550e856b64a094f3)
 
 Role Variables
 --------------
 
-See [defaults/main.yml](./defaults/main.yml), which is self-documenting. Entries are full unit names with the suffix (`cups.service`). Use the suffix everywhere: `blocked` beats `allowed` by comparing text, so `cups` and `cups.service` count as two units.
+See [defaults/main.yml](./defaults/main.yml), which is self-documenting. Entries are full unit names with the suffix (e.g. `.service` in `cups.service`). Use the suffix everywhere: `cups` and `cups.service` count as separate units. Additionally, `blocked` beats `allowed` when a unit is set in both.
 
 Requirements
 ------------
 
-- systemd.
+- `systemd`
 - Built-in modules only, no collections.
 
 Verification
 ------------
 
-`prepare.yml` installs cups and cron, and masks cron so the role has to unmask it. `converge.yml` selects a small test profile with an `_extra` addition (the shipped profiles are not exercised), and `verify.yml` asserts `cups.service`, `cups.socket` and `cups.path` are masked and inactive.
+`prepare.yml` installs cups and cron, and masks cron so the role has to unmask it. `converge.yml` uses a small test profile with an `_extra` addition (the shipped profiles are not used here since we're in containers), and `verify.yml` asserts `cups.service`, `cups.socket` and `cups.path` are masked and inactive.
 
-Not verifiable in containers: reboot persistence and real socket re-activation. On a VM after a reboot, `systemctl is-enabled cups.socket avahi-daemon.socket` should print `masked` and `ss -ulpn | grep -E ':(631|5353)'` nothing.
+On reboot, `systemctl is-enabled cups.socket avahi-daemon.socket` should print `masked` and `sudo ss -anp -A inet | grep -P "(cups|avahi)"` should show nothing. This isn't verifiable in a container workflow, but should be checked in a VM.
 
 Candidates
 ----------
 
-Proposed for the profiles, pending review:
+Proposed for the role, pending review:
 
 - block `whoopsie.service` / `whoopsie.path` (Ubuntu): uploads crash reports to Canonical, same case as apport.
-- block `ModemManager.service`, `smbd`: only where present and unused.
-- allow `apparmor.service`.
+- block `ModemManager.service`, `smbd.service`: only where present and unused.
+- allow `apparmor.service`, this should be on when the system uses apparmor.
 - block `systemd-journal-remote.socket`.
 - allow `pcscd.socket` (hardware tokens).
 - allow `usbguard.service`.
 - `windows.yml`: TODO, support configuring Windows services.
+- Generic system service support, for Linux systems not running `systemd`.
 
 Dependencies
 ------------

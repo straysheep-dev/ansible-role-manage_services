@@ -4,7 +4,7 @@ galaxy_info:
   author: straysheep-dev
   namespace: straysheep_dev
   role_name: manage_services
-  description: Configure system services via user defined variables.
+  description: Configure system services via user-defined variables.
   # company: your company (optional)
 
   # If the issue tracker for your role is not on github, uncomment the

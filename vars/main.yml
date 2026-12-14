@@ -2,7 +2,7 @@
 # Assisted-by: Claude:claude-sonnet-5-5
 ---
 # vars file for manage_services
-# This file only consumes the lists under defaults/, all definitions should live there.
+# This file only consumes the lists under defaults/; all definitions should live there.
 
 # Profile lists plus the _extra additions if any. A misspelled profile name fails the play.
 services_blocked: >-

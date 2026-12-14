@@ -8,7 +8,7 @@
 # Entries are full unit names with the suffix (cups.service). A unit that isn't installed fails the play (masking excepted).
 # Built from:
 # - https://static.open-scap.org/ssg-guides/ssg-rhel9-guide-stig_gui.html#!
-# - http://static.open-scap.org/ssg-guides/ssg-rhel9-guide-cis_workstation_l2.html
+# - https://static.open-scap.org/ssg-guides/ssg-rhel9-guide-cis_workstation_l2.html
 # - https://static.open-scap.org/ssg-guides/ssg-ubuntu2204-guide-cis_level2_workstation.html#!
 
 services_profile: ""  # ubuntu_server, ubuntu_desktop, fedora_server, fedora_desktop, or the name of your own pair.
@@ -25,7 +25,7 @@ services_ubuntu_server_blocked:  # Ubuntu Server.
 
 services_ubuntu_server_allowed:  # Ubuntu Server.
   # chrony replaced timesyncd in 25.10. Hosts upgraded from an older release may still run timesyncd.
-  # Use this as en example, to define service differences between OS major versions of the same distro.
+  # Use this as an example, to define service differences between OS major versions of the same distro.
   - "{{ 'chrony.service' if ansible_facts['distribution_version'] is version('25.10', '>=') else 'systemd-timesyncd.service' }}"
   - ufw.service
   - rsyslog.service
