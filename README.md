@@ -61,27 +61,6 @@ Requirements
 - `systemd`
 - Built-in modules only, no collections.
 
-Verification
-------------
-
-`prepare.yml` installs cups and cron, and masks cron so the role has to unmask it. `converge.yml` uses a small test profile with an `_extra` addition (the shipped profiles are not used here since we're in containers), and `verify.yml` asserts `cups.service`, `cups.socket` and `cups.path` are masked and inactive.
-
-On reboot, `systemctl is-enabled cups.socket avahi-daemon.socket` should print `masked` and `sudo ss -anp -A inet | grep -P "(cups|avahi)"` should show nothing. This isn't verifiable in a container workflow, but should be checked in a VM.
-
-Candidates
-----------
-
-Proposed for the role, pending review:
-
-- block `whoopsie.service` / `whoopsie.path` (Ubuntu): uploads crash reports to Canonical, same case as apport.
-- block `ModemManager.service`, `smbd.service`: only where present and unused.
-- allow `apparmor.service`, this should be on when the system uses apparmor.
-- block `systemd-journal-remote.socket`.
-- allow `pcscd.socket` (hardware tokens).
-- allow `usbguard.service`.
-- `windows.yml`: TODO, support configuring Windows services.
-- Generic system service support, for Linux systems not running `systemd`.
-
 Dependencies
 ------------
 

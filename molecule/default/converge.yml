@@ -4,7 +4,7 @@
 # Assisted-by: Claude:claude-sonnet-5-5
 #
 # The converge.yml file is the Ansible playbook Molecule uses to run roles and collections
-# across the containers / VM's it builds. Anything you'd normally configure for roles in
+# across the containers / VMs it builds. Anything you'd normally configure for roles in
 # the playbook.yml file can be set here.
 
 - name: Converge
