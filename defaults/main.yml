@@ -22,6 +22,11 @@ services_ubuntu_server_blocked:  # Ubuntu Server.
   - apport-autoreport.path  # Crash handler; local privilege escalation, dumps hold secrets.
   - apport-forward.socket
   - apport.service
+  # - whoopsie.path  # Uploads crash reports to Canonical.
+  # - whoopsie.service
+  # - ModemManager.service  # Unless the host has a cellular modem.
+  # - smbd.service
+  # - systemd-journal-remote.socket
 
 services_ubuntu_server_allowed:  # Ubuntu Server.
   # chrony replaced timesyncd in 25.10. Hosts upgraded from an older release may still run timesyncd.
@@ -30,7 +35,10 @@ services_ubuntu_server_allowed:  # Ubuntu Server.
   - ufw.service
   - rsyslog.service
   - cron.service
+  - apparmor.service
   # - auditd.service
+  # - pcscd.socket  # Smart cards and hardware tokens.
+  # - usbguard.service  # Write its USB policy first, or it can block your keyboard.
 
 services_ubuntu_desktop_blocked:  # Ubuntu Desktop.
   - cups.socket
@@ -42,15 +50,23 @@ services_ubuntu_desktop_blocked:  # Ubuntu Desktop.
   - apport-autoreport.path  # Crash handler; local privilege escalation, dumps hold secrets.
   - apport-forward.socket
   - apport.service
+  - whoopsie.path  # Uploads crash reports to Canonical.
+  - whoopsie.service
+  # - ModemManager.service  # Unless the host has a cellular modem.
+  # - smbd.service
+  # - systemd-journal-remote.socket
 
 services_ubuntu_desktop_allowed:  # Ubuntu Desktop.
   # chrony replaced timesyncd in 25.10. Hosts upgraded from an older release may still run timesyncd.
-  # Use this as en example, to define service differences between OS major versions of the same distro.
+  # Use this as an example, to define service differences between OS major versions of the same distro.
   - "{{ 'chrony.service' if ansible_facts['distribution_version'] is version('25.10', '>=') else 'systemd-timesyncd.service' }}"
   - ufw.service
   - rsyslog.service
   - cron.service
+  - apparmor.service
   # - auditd.service
+  # - pcscd.socket  # Smart cards and hardware tokens.
+  # - usbguard.service  # Write its USB policy first, or it can block your keyboard.
 
 services_fedora_server_blocked:  # Fedora Server.
   - systemd-coredump.socket  # Crash dumps hold secrets.
@@ -61,6 +77,9 @@ services_fedora_server_blocked:  # Fedora Server.
   # - rpcbind.service
   # - nfs-server.service
   # - autofs.service
+  # - ModemManager.service  # Unless the host has a cellular modem.
+  # - smb.service
+  # - systemd-journal-remote.socket
 
 services_fedora_server_allowed:  # Fedora Server.
   - chronyd.service
@@ -69,6 +88,8 @@ services_fedora_server_allowed:  # Fedora Server.
   - auditd.service
   # - rsyslog.service
   # - fapolicyd.service
+  # - pcscd.socket  # Smart cards and hardware tokens.
+  # - usbguard.service  # Write its USB policy first, or it can block your keyboard.
 
 services_fedora_desktop_blocked:  # Fedora Workstation.
   - cups.socket
@@ -81,6 +102,9 @@ services_fedora_desktop_blocked:  # Fedora Workstation.
   - ctrl-alt-del.target  # Key combo reboot.
   # - cups-browsed.service
   # - kdump.service
+  # - ModemManager.service  # Unless the host has a cellular modem.
+  # - smb.service
+  # - systemd-journal-remote.socket
 
 services_fedora_desktop_allowed:  # Fedora Workstation.
   - chronyd.service
@@ -89,6 +113,8 @@ services_fedora_desktop_allowed:  # Fedora Workstation.
   - auditd.service
   # - rsyslog.service
   # - fapolicyd.service
+  # - pcscd.socket  # Smart cards and hardware tokens.
+  # - usbguard.service  # Write its USB policy first, or it can block your keyboard.
 
 # Direct control of each state, on top of the profile.
 services_unmasked: []  # Units to unmask.
